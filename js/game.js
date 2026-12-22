@@ -150,11 +150,11 @@ const Game={
     G.flash=.8;shake(6);Snd.play('lit');ringFx(s.lx,s.ly-16,180,'#ffe9a8',.8);part(s.lx,s.ly-16,'#ffd76b',50,170,1.1,2);me.hp=st().mhp;me.grit=perk('grit');if(me.down)revive();if(G.kind==='tut'){UI.banner('Beacon relit','Color comes back wherever there is light');return}
     gainXp(Math.round((36+G.pl*26)*(1+G.threat*.4)));for(let k=0;k<6;k++)orb(s.lx,s.ly+14,1,2+G.pl);
     ach('first');if(Net.on)ach('coop');if(s.type==='beam'&&++Save.d.st.beam>=3)ach('beam3');if(s.type==='trace'&&!G.mist[i])ach('trace1st');
-    const n=G.S.b.filter(v=>v).length,t=G.S.b.length;UI.banner(n===t?'The gate is open':'Beacon relit',n===t?PL[G.pl].boss.name+' is waiting up north':n+' of '+t);Save.put()}};
-function onBossStart(){G.hurtBoss=0;const b=PL[G.pl].boss,B=G.M.boss;if(hyp(me.x-B.x,me.y-B.y)>B.r){me.x=B.x+rand(-20,20);me.y=B.y+B.r-34;if(me.down)revive()}me.inv=1.5;UI.banner(b.name,'Weak to '+b.el);Snd.inten=2;shake(8);Snd.play('boom')}
+    const n=G.S.b.filter(v=>v).length,t=G.S.b.length;if(n===1){const run=G.run;setTimeout(()=>{if(G.run===run&&G.scene==='play')UI.radio(RADIO[G.pl])},3400)}UI.banner(n===t?'The gate is open':'Beacon relit',n===t?PL[G.pl].boss.name+' is waiting up north':n+' of '+t);Save.put()}};
+function onBossStart(){G.hurtBoss=0;const b=PL[G.pl].boss,B=G.M.boss;if(hyp(me.x-B.x,me.y-B.y)>B.r){me.x=B.x+rand(-20,20);me.y=B.y+B.r-34;if(me.down)revive()}me.inv=1.5;Snd.inten=2;shake(8);Snd.play('boom');if(!Story.boss())UI.banner(b.name,'Weak to '+b.el)}
 function onBossDead(){const s=Save.d.pl[G.pl],w=G.pl+1,first=!Save.d.wp[w];s.done=Math.max(s.done,G.threat);s.lit=[];s.ch=0;s.best=s.best?Math.min(s.best,G.clock):G.clock;if(first)Save.d.wp[w]=1;Save.d.st.wins++;
   G.Z=[];G.L=[];G.B=G.B.filter(b=>b.own);G.flash=1;G.stop=.12;G.portal={x:G.M.boss.x,y:G.M.boss.y,t:0};G.rev.push({x:G.M.boss.x,y:G.M.boss.y,r:4,R:1300});Snd.inten=0;if(me.down)revive();me.inv=3;
-  setTimeout(()=>{Snd.play('win');UI.banner(PL[G.pl].name+' shines again',G.pl===5?'The Hush is gone':'Step into the light to leave');if(first)UI.reward(w)},1400);
+  setTimeout(()=>{Snd.play('win');UI.banner(PL[G.pl].name+' shines again',G.pl===5?'The Hush is quiet at last':'Step into the light to leave')},900);Story.freed(first,w);
   ach(BOSSACH[G.pl]);if(!G.hurtBoss)ach('nohit');if(G.clock<420)ach('speed');if(G.threat>=3)ach('threat3');if(Save.d.wp.every(v=>v))ach('arsenal');Game.gate();Save.put()}
 function duelOver(n,win){if(G.over)return;G.over=1;if(win){ach('duel');Snd.play('win')}UI.results(win?'You win!':n+' wins',[['Your knockouts',me.k],...mates().map(p=>[p.n,p.k])],true)}
 
@@ -223,7 +223,7 @@ function player(dt){const s=st();me.mhp=s.mhp;me.inv-=dt;me.cd-=dt;me.calm+=dt;c
     const ch=isHost()?sv.ch:G.och;G.M.chests.forEach((q,i)=>{if(!(ch>>i&1)&&hyp(q.x-me.x,q.y-me.y)<17){if(isHost())sv.ch|=1<<i;else G.och|=1<<i;Snd.play('chest');part(q.x,q.y-6,'#ffd76b',22,100,.7);for(let k=0;k<7;k++)orb(q.x,q.y-4,1,3+G.pl*1.5+G.threat*2|0);for(let k=0;k<4;k++)orb(q.x,q.y-4,0,5+G.pl*3);orb(q.x,q.y-4,2)}})}
   if(G.S.cr)G.M.crates.forEach((q,i)=>{const c=G.S.cr[i];if(c>=0&&!(G.crT>G.T)&&hyp(q.x-me.x,q.y-me.y)<15){if(c===9)me.hp=Math.min(s.mhp,me.hp+50);else me.w=c;G.crT=G.T+.4;Snd.play('chest');say(me.x,me.y-24,c===9?'+50':WPN[c].name.toUpperCase(),c===9?'#7af0a0':WPN[c].col);if(isHost())G.S.cr[i]=-1;else Net.send('tk',i)}});
   /* things to use */
-  G.use=null;if(G.kind==='planet'||G.kind==='tut'){G.M.sites.forEach((q,i)=>{if(q.type==='beam'&&!G.S.b[i]){let b=null,bd=25;q.pz.mir.forEach((m,j)=>{const d=hyp(q.ox+m.x*TS-me.x,q.oy+m.y*TS-me.y);if(d<bd){bd=d;b=j}});if(b!==null){const m=q.pz.mir[b];G.use={t:'Turn mirror',x:q.ox+m.x*TS,y:q.oy+m.y*TS-14,f:()=>isHost()?Game.turn(i,b):Net.send('rot',i,b)}}}});
+  G.use=null;if(G.kind==='planet'||G.kind==='tut'){G.M.sites.forEach((q,i)=>{if(q.type==='beam'&&!G.S.b[i]){let b=null,bd=30;q.pz.mir.forEach((m,j)=>{const d=hyp(q.ox+m.x*TS-me.x,q.oy+m.y*TS-me.y);if(d<bd){bd=d;b=j}});if(b!==null){const m=q.pz.mir[b];G.use={t:'Turn mirror',x:q.ox+m.x*TS,y:q.oy+m.y*TS-14,f:()=>isHost()?Game.turn(i,b):Net.send('rot',i,b)}}}});
     if(!G.use&&G.M.pod&&hyp(G.M.pod.x-me.x,G.M.pod.y+8-me.y)<36)G.use={t:'Board ship',x:G.M.pod.x,y:G.M.pod.y-34,f:()=>UI.pause()};
     if(G.portal&&G.portal.t>2.5&&hyp(G.portal.x-me.x,G.portal.y-me.y)<26)G.use={t:'Leave planet',x:G.portal.x,y:G.portal.y-20,f:()=>UI.finish()}}
   if(H.act&&G.use){G.use.f();Snd.play('ui')}}

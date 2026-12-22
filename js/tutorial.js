@@ -2,7 +2,7 @@
 /* The practice world: four rooms in a row, one skill at a time. Nothing here can kill you or change your save. */
 function genTut(pl){const W=100,H=32,t=new Uint8Array(W*H),px=v=>v*TS+8,set=(x,y)=>{if(x>1&&y>2&&x<W-2&&y<H-2)t[y*W+x]=1};
   const disc=(cx,cy,R)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(hyp(x-cx,y-cy)+(noise(x*9,y*9)-.5)*2<R)set(x,y)};
-  disc(14,16,8);disc(36,16,10);disc(60,16,11);disc(84,16,10);for(let x=14;x<84;x++)for(let y=14;y<=18;y++)set(x,y);for(const c of[60,84])for(let y=-8;y<=6;y++)for(let x=-8;x<=8;x++)set(c+x,16+y);
+  disc(14,16,8);disc(36,16,10);disc(60,16,11);disc(84,16,10);for(let x=14;x<84;x++)for(let y=12;y<=20;y++)set(x,y);for(const c of[60,84])for(let y=-8;y<=6;y++)for(let x=-8;x<=8;x++)set(c+x,16+y);
   const M={w:W,h:H,t,dir:new Uint8Array(W*H),pl,kind:'tut',sites:[],props:[],chests:[],shards:[],camps:[],lights:[],start:{x:px(14),y:px(17)}};
   const site=(i,type,x,pz)=>{const o={i,type,x:px(x),y:px(16),lx:px(x),ly:px(9)+4,pz};if(type==='beam'){o.ox=o.x-6*TS;o.oy=o.y-4*TS}else{o.ox=o.x-pz.w*15;o.oy=o.y-pz.h*15+4}M.sites.push(o)};
   site(0,'beam',60,{w:13,h:9,ey:4,mir:[{x:4,y:4},{x:4,y:1}],cry:[{x:10,y:1}],mi:{'4,4':0,'4,1':1},ci:{'10,1':0},init:'11',sol:'00'});

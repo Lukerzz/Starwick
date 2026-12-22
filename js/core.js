@@ -30,6 +30,7 @@ addEventListener('keydown',e=>{Snd.init();if(typing()){if(e.code==='Escape')docu
   if(KEY[e.code])I.hit[KEY[e.code]]=1;if(/^Digit[1-7]$/.test(e.code))I.hit.wpn=+e.code[5]});
 addEventListener('keyup',e=>{delete I.keys[e.code]});
 addEventListener('blur',()=>{I.keys={};I.mdown=false});
+for(const t of['touchend','pointerup','click'])addEventListener(t,()=>Snd.init(),{capture:true,passive:true});
 addEventListener('contextmenu',e=>{if(!typing())e.preventDefault()});
 const Touch={move:null,aim:null};
 function initPointer(cv){
@@ -56,7 +57,7 @@ const Pad={prev:[],rep:0,last:null,nin:true,
     if(this.pid!==gp.id){this.pid=gp.id;this.rs=[2,3];if(gp.mapping!=='standard'&&gp.axes.length>4){const z=[...gp.axes.keys()].filter(i=>i>1&&Math.abs(gp.axes[i])<.3);if(z.length>1)this.rs=z.slice(0,2)}}
     const R=dz(gp.axes[this.rs[0]],gp.axes[this.rs[1]]);
     const edge=i=>b[i]&&!this.prev[i];if(b.some(x=>x)||L[0]||L[1]||R[0]||R[1]){I.dev='pad';I.mouse=false}
-    if(b.some((x,i)=>x&&!this.prev[i]))Snd.init();
+    if(b.some((x,i)=>x&&!this.prev[i])){Snd.init();if(!Snd.ok())Snd.padHint()}
     if(UI.open()){const ok=this.nin?1:0,bk=this.nin?0:1;if(edge(ok))UI.nav('ok');else if(edge(bk))UI.nav('back');else if(edge(9))UI.nav('start');
       let d=null;if(b[12]||L[1]<-.5)d='up';else if(b[13]||L[1]>.5)d='down';else if(b[14]||L[0]<-.5)d='left';else if(b[15]||L[0]>.5)d='right';
       if(!d)this.last=null,this.rep=0;else{this.rep-=dt;if(d!==this.last||this.rep<=0){UI.nav(d);this.rep=d!==this.last?.35:.13;this.last=d}}
@@ -77,14 +78,18 @@ function rumble(ms,s=.5){if(I.dev==='pad'&&I.pad?.vibrationActuator)try{I.pad.vi
 
 /* ---------- sound: everything is synthesised ---------- */
 const Snd={c:null,t:0,inten:0,trk:null,
-  init(){if(this.c){if(this.c.state==='suspended')this.c.resume().catch(()=>{});return}
+  /* iPads and iPhones start silent: sound may only begin from a real screen tap, can be interrupted, and by default obeys silent mode */
+  init(){if(this.c){if(this.c.state!=='running')this.c.resume().catch(()=>{});return}
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
     try{const C=window.AudioContext||window.webkitAudioContext,c=this.c=new C();
-      this.m=c.createGain();const cp=c.createDynamicsCompressor();this.m.connect(cp);cp.connect(c.destination);
+      this.m=c.createGain();const cp=c.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=14;cp.attack.value=.002;cp.release.value=.16;Snd.out=cp;this.m.connect(cp);cp.connect(c.destination);
       this.sf=c.createGain();this.mu=c.createGain();this.sf.connect(this.m);this.mu.connect(this.m);
       const d=c.createDelay(1);d.delayTime.value=.31;const fb=c.createGain();fb.gain.value=.38;const lp=c.createBiquadFilter();lp.frequency.value=1800;d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(this.mu);this.dl=d;
       const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;this.nb=nb;
       this.vol();setInterval(()=>this.seq(),90)}catch{this.c=null}},
-  vol(){if(!this.c)return;this.sf.gain.value=Save.d.set.sfx*.9;this.mu.gain.value=Save.d.set.mus*.75},
+  vol(){if(!this.c)return;this.sf.gain.value=Save.d.set.sfx*3.4;this.mu.gain.value=Save.d.set.mus*2.1},
+  ok(){return!!this.c&&this.c.state==='running'},
+  padHint(){if(!this.told)setTimeout(()=>{if(!this.ok()&&!this.told){this.told=1;UI.toast('Tap the screen once','That turns the sound on')}},700)},
   tone(type,f0,f1,dur,v,at=0,out){const c=this.c,t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,f0),t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
     g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(out||this.sf);o.start(t);o.stop(t+dur+.02)},
   nz(dur,v,f0,f1,at=0,out,q=.8){const c=this.c,t=c.currentTime+at,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nb;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);

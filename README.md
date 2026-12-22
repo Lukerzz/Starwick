@@ -35,5 +35,6 @@ Then open http://localhost:8000.
 - `js/net.js`: multiplayer
 - `js/game.js`: combat, enemies and bosses
 - `js/render.js`: drawing
+- `js/story.js`: story lines, characters and cutscenes
 - `js/tutorial.js`: the practice world
 - `js/ui.js`: menus, HUD and the main loop
