@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Starwick</title>
+<meta name="claude:search" content="Starwick is a pixel-art space action game. You play a small lantern-headed explorer who lands on six dark planets, solves light puzzles to relight beacons, fights creatures and bosses, levels up and collects weapons. Solo, online co-op and versus for up to four players, with keyboard, touch and game controller support. A top-down twin-stick shooter and puzzle adventure.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Starwick">
+<meta property="og:title" content="Starwick">
+<meta property="og:description" content="The stars went out. You are the last lamp.">
+<meta property="og:image" content="cover.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-dev="key">
+<canvas id="cv"></canvas>
+<div id="hurt"></div>
+<div id="hud" hidden>
+  <div id="tl">
+    <div class="bar"><i id="hpb"></i><span id="hpt"></span></div>
+    <div class="bar fl flr"><i id="flb"></i></div>
+    <div class="bar xp"><i id="xpb"></i></div>
+    <div id="info"><span class="wic"></span><span id="wn"></span><span id="dsh"></span></div>
+    <div id="info2"><span id="lvt"></span> &nbsp; <span id="scr"></span> scrap</div>
+    <div id="allies"></div>
+  </div>
+  <div id="boss" hidden><b id="bn"></b><div class="bar"><i id="bhp"></i></div></div>
+  <div id="tr">
+    <canvas id="mini" width="60" height="60"></canvas>
+    <div id="obj"></div>
+    <div><button id="bl" hidden>Skill <span id="bln"></span></button><button id="bm2" aria-label="Map">Map</button><button id="bp" aria-label="Pause">II</button></div>
+  </div>
+  <div id="hint"></div>
+  <button id="use" hidden><span id="usek"></span><span id="uset"></span></button>
+  <button id="bw" class="tb wic" aria-label="Switch weapon"></button>
+  <button id="bf" class="tb flr">Flare</button>
+  <button id="bd" class="tb">Dash</button>
+  <div id="stmove" class="stk" hidden><i></i></div>
+  <div id="staim" class="stk" hidden><i></i></div>
+</div>
+<div id="ui"></div>
+<div id="banner"></div>
+<div id="radio"></div>
+<div id="toasts"></div>
+<script src="js/core.js"></script>
+<script src="js/art.js"></script>
+<script src="js/world.js"></script>
+<script src="js/data.js"></script>
+<script src="js/net.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
