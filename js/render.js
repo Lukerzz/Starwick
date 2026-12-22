@@ -14,6 +14,7 @@ const light=(x,y,r)=>{LT.push([x,y,r])};
 function drawWorld(dt){const M=G.M,P=PL[G.pl],S=G.S;
   /* camera leads toward where you are aiming; the sub-pixel part is applied with CSS so motion stays smooth */
   const b=G.E.find(e=>e.boss),lead=I.dev==='key'&&I.mouse?.16:.0;let tx=me.x-VW/2,ty=me.y-8-VH/2;if(lead){tx+=clamp((I.mpx*DPR/SC-VW/2)*lead,-46,46);ty+=clamp((I.mpy*DPR/SC-VH/2)*lead,-32,32)}else{tx+=Math.cos(me.aim)*14;ty+=Math.sin(me.aim)*10}if(b&&G.kind==='planet'){tx=lerp(tx,b.x-VW/2,.25);ty=lerp(ty,b.y-VH/2,.3)-14}
+  if(G.kind==='tut'&&I.dev==='touch')ty-=VH*.12;
   const k=1-Math.exp(-dt*7);G.cx+=(tx-G.cx)*k;G.cy+=(ty-G.cy)*k;G.cx=clamp(G.cx,0,Math.max(0,M.w*TS-VW));G.cy=clamp(G.cy,0,Math.max(0,M.h*TS-VH));if(M.w*TS<VW)G.cx=(M.w*TS-VW)/2;if(M.h*TS<VH)G.cy=(M.h*TS-VH)/2;
   const sx=G.shake?rand(-G.shake,G.shake)*.5:0,sy=G.shake?rand(-G.shake,G.shake)*.5:0,fx=G.cx+sx,fy=G.cy+sy;X0=Math.floor(fx);Y0=Math.floor(fy);CV.style.transform=`translate(${-(fx-X0)*SC/DPR}px,${-(fy-Y0)*SC/DPR}px)`;
   LT.length=0;C.fillStyle='#07040f';C.fillRect(0,0,VW,VH);C.drawImage(M.show,-X0,-Y0);const T=G.T,vis=(x,y,m=40)=>x>X0-m&&y>Y0-m&&x<X0+VW+m&&y<Y0+VH+m;
@@ -28,13 +29,14 @@ function drawWorld(dt){const M=G.M,P=PL[G.pl],S=G.S;
       if(!v.length&&!on){const[a,c]=z.cells[0];txt('START',x+a*cs+cs/2,y+c*cs+3+Math.sin(T*4),'#7af0d0')}
       C.strokeStyle='#ffe9a8';C.lineWidth=2;C.beginPath();(on?z.cells.map((_,j)=>j):v).forEach(j=>{const[a,c]=z.cells[j];C.lineTo(x+a*cs+cs/2,y+c*cs+cs/2)});C.stroke();C.lineWidth=1}
     if(q.type==='kindle'){const p=S.k[i],cx=q.lx-X0,cy=q.ly-Y0+4;C.strokeStyle=on?'#ffd76b':'#8f86bd';C.setLineDash(on?[]:[5,4]);C.lineDashOffset=-T*8;C.beginPath();C.ellipse(cx,cy,62,56,0,0,TAU);C.stroke();C.setLineDash([]);if(!on&&p>0){C.strokeStyle='#ffb347';C.lineWidth=3;C.beginPath();C.ellipse(cx,cy,58,52,0,-Math.PI/2,-Math.PI/2+TAU*p);C.stroke();C.lineWidth=1}}});
+  if(G.kind==='tut')Tut.draw();
   /* telegraphs */
   for(const z of G.Z){const p=clamp(z.t/z.dl,0,1),on=z.t>=z.dl,x=z.x-X0,y=z.y-Y0;if(z.line){C.save();C.translate(x,y);C.rotate(Math.atan2(z.y2-z.y,z.x2-z.x));const L=hyp(z.x2-z.x,z.y2-z.y),w=Math.max(1,z.w);C.fillStyle=on?'#ffe9c8':`rgba(255,80,100,${.16+.24*p})`;C.fillRect(0,-w,L,w*2);if(!on&&w>2){C.fillStyle='rgba(255,120,120,.5)';C.fillRect(0,-w*p,L,w*2*p)}C.restore()}
     else{C.fillStyle=on?(z.pool?'rgba(255,122,42,.62)':'#ffe9c8'):'rgba(255,80,100,.2)';C.beginPath();C.arc(x,y,z.r,0,TAU);C.fill();if(!on){C.fillStyle='rgba(255,110,110,.36)';C.beginPath();C.arc(x,y,z.r*p,0,TAU);C.fill();C.strokeStyle='#ff6f7f';C.stroke()}else if(z.pool)light(z.x,z.y,z.r*1.5)}}
   if(G.portal){const q=G.portal,x=q.x-X0,y=q.y-Y0,r=Math.min(1,q.t/2)*22+3;for(let i=3;i>0;i--){C.strokeStyle=['#fff','#ffe27a','#ffb347'][i-1];C.beginPath();C.ellipse(x,y+4,Math.max(1,r*i/3+Math.sin(T*3+i)*2),r*i/3*.5,0,0,TAU);C.stroke()}C.fillStyle='rgba(255,233,168,.35)';C.fillRect(x-r*.5,y-90,r,94);light(q.x,q.y,130)}
   if(G.kind==='planet'&&G.gate){const g=M.gate;if(vis(g.px,g.py)){for(let i=-2;i<=2;i++){C.fillStyle=(i+(T*6|0))%2?'#c65b9c':'#ff9de0';C.globalAlpha=.75;C.fillRect(g.px+i*TS-X0-1-8+8,g.py-22-Y0+Math.sin(T*5+i)*2,3,26);C.globalAlpha=1}C.fillStyle='rgba(198,91,156,.35)';C.fillRect(g.px-40-X0,g.py-20-Y0,80,22);light(g.px,g.py,60)}}
   /* everything standing up, sorted by depth */
-  const D=[];const add=(y,f)=>D.push([y,f]);const lit=(x,y)=>G.kind!=='planet'||G.S.bs===2||G.rev.some(r=>hyp(x-r.x,y-r.y)<r.r);
+  const D=[];const add=(y,f)=>D.push([y,f]);const lit=(x,y)=>G.kind==='rift'||G.kind==='arena'||G.S.bs===2||G.rev.some(r=>hyp(x-r.x,y-r.y)<r.r);
   for(const p of M.props)if(vis(p.x,p.y,50)){const s=propS(G.pl,p.v);add(p.v===2?p.y-8:p.y,()=>{const sw=P.plate||p.v===2?0:0;spr(lit(p.x,p.y)?s:deadOf(s),p.x-s.width/2-X0+sw,p.y-s.height+4-Y0,p.f)})}
   M.sites.forEach((q,i)=>{if(!vis(q.x,q.y,190))return;const on=S.b[i];add(q.ly+4,()=>{spr(lampS(on?1:0,(T*5|0)%2),q.lx-20-X0,q.ly-58-Y0)});if(on){light(q.lx,q.ly-30,390)}else light(q.lx,q.ly-30,q.type==='kindle'?70+S.k[i]*90:46);
     if(q.type==='beam'){const z=q.pz;light(q.x,q.y,130);add(q.oy+z.ey*TS+7,()=>spr(emitS(),q.ox-10-X0,q.oy+z.ey*TS-12-Y0));const t=q.ck===S.m[i]?q.cr:(q.ck=S.m[i],q.cr=traceBeam(z,S.m[i]));z.mir.forEach((m,j)=>add(q.oy+m.y*TS+7,()=>{spr(mirrorS(+S.m[i][j],m.sp?1:0),q.ox+m.x*TS-9-X0,q.oy+m.y*TS-12-Y0)}));z.cry.forEach((m,j)=>add(q.oy+m.y*TS+7,()=>spr(recvS(t.lit.has(j)||on?1:0),q.ox+m.x*TS-8-X0,q.oy+m.y*TS-15-Y0)))}
@@ -60,7 +62,7 @@ function drawWorld(dt){const M=G.M,P=PL[G.pl],S=G.S;
   for(const o of G.O){const s=orbS(o.k);spr(s,o.x-s.width/2-X0,o.y-s.height/2-Y0+Math.sin(T*5+o.x)*1)}
   for(const f of G.fx){const s=Math.max(1,f.s*(f.l/f.m)+.5|0);C.fillStyle=f.c;C.globalAlpha=Math.min(1,f.l/f.m*1.6);C.fillRect(f.x-X0-s/2|0,f.y-Y0-s/2|0,s,s)}C.globalAlpha=1;
   /* darkness, with every light punched out of it */
-  const g=DK.g,am=P.amb,dark=G.kind!=='planet'?.5:G.S.bs===2?.12:b&&b.bi===3&&!b.sh?.93:.84;g.globalCompositeOperation='source-over';g.clearRect(0,0,DK.width,DK.height);g.fillStyle=`rgba(${am},${dark})`;g.fillRect(0,0,DK.width,DK.height);g.globalCompositeOperation='destination-out';
+  const g=DK.g,am=P.amb,dark=G.kind==='tut'?.66:G.kind!=='planet'?.5:G.S.bs===2?.12:b&&b.bi===3&&!b.sh?.93:.84;g.globalCompositeOperation='source-over';g.clearRect(0,0,DK.width,DK.height);g.fillStyle=`rgba(${am},${dark})`;g.fillRect(0,0,DK.width,DK.height);g.globalCompositeOperation='destination-out';
   for(const[x,y,r]of LT){const s=lightS(r>200?190:r>70?64:32),R=r/2,px=(x-X0)/2,py=(y-Y0)/2;if(px+R<0||py+R<0||px-R>DK.width||py-R>DK.height)continue;g.globalAlpha=r>200?1:.94;g.drawImage(s,px-R,py-R,R*2,R*2)}
   for(const z of G.B)if(vis(z.x,z.y,20)){g.globalAlpha=.7;g.drawImage(lightS(32),(z.x-X0)/2-11,(z.y-Y0)/2-11,22,22)}g.globalAlpha=1;C.imageSmoothingEnabled=true;C.drawImage(DK,0,0,DK.width*2,DK.height*2);C.imageSmoothingEnabled=false;
   /* additive glow */
@@ -84,6 +86,7 @@ function drawWorld(dt){const M=G.M,P=PL[G.pl],S=G.S;
   /* markers at the edge of the screen */
   const mk2=(x,y,c,s)=>{const X=x-X0,Y=y-Y0,ax=VW/2,ay=VH/2;if(X>12&&Y>12&&X<VW-12&&Y<VH-12)return;const a=Math.atan2(Y-ay,X-ax),px=ax+Math.cos(a)*(VW/2-26),py=ay+Math.sin(a)*(VH/2-22);C.fillStyle='#140d20';C.beginPath();C.arc(px,py,8,0,TAU);C.fill();C.strokeStyle=c;C.stroke();C.fillStyle=c;C.beginPath();C.moveTo(px+Math.cos(a)*12,py+Math.sin(a)*12);C.lineTo(px+Math.cos(a+.5)*8,py+Math.sin(a+.5)*8);C.lineTo(px+Math.cos(a-.5)*8,py+Math.sin(a-.5)*8);C.fill();txt(s,px,py-3,c)};
   if(G.kind==='planet'){if(G.portal)mk2(G.portal.x,G.portal.y,'#ffe27a','!');else if(S.bs===0){M.sites.forEach((q,i)=>{if(!S.b[i])mk2(q.lx,q.ly,'#ffb347',String(i+1))});if(!G.gate)mk2(M.gate.px,M.gate.py,'#ff9de0','!')}}
+  if(G.kind==='tut'&&Tut.mark)mk2(Tut.mark.x,Tut.mark.y,'#7af0d0','!');
   for(const p of mates())mk2(p.x,p.y,SUITS[p.sk][2],p.n[0]||'?');
   if(G.flash>0){C.fillStyle=`rgba(255,240,205,${Math.min(.75,G.flash)})`;C.fillRect(0,0,VW,VH)}
   const v=C.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.45,VW/2,VH/2,Math.max(VW,VH)*.68);v.addColorStop(0,'rgba(8,4,16,0)');v.addColorStop(1,me.hp<me.mhp*.3&&!me.down?`rgba(120,10,40,${.45+.15*Math.sin(T*6)})`:'rgba(8,4,16,.42)');C.fillStyle=v;C.fillRect(0,0,VW,VH);

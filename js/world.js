@@ -38,7 +38,7 @@ function genBeam(r,n,sp){const w=13,h=9;for(let tries=0;tries<4000;tries++){cons
 function genTrace(r,w,h,len){for(let t=0;t<3000;t++){let x=r.i(0,w-1),y=r.i(0,h-1);const c=[[x,y]],s=new Set([x+','+y]);while(c.length<len){const o=[0,1,2,3].map(d=>[x+DX[d],y+DY[d]]).filter(([a,b])=>a>=0&&b>=0&&a<w&&b<h&&!s.has(a+','+b));if(!o.length)break;[x,y]=r.pick(o);s.add(x+','+y);c.push([x,y])}
     if(c.length===len)return{w,h,cells:c,cs:30}}return null}
 
-function genMap(pl,seed,kind,threat=0){const P=PL[pl],r=RNG(seed*7919+pl*131+17),arena=kind!=='planet',W=arena?48:84,H=arena?36:84,t=new Uint8Array(W*H),dir=new Uint8Array(W*H),near=new Uint8Array(W*H);
+function genMap(pl,seed,kind,threat=0){if(kind==='tut')return genTut(pl);const P=PL[pl],r=RNG(seed*7919+pl*131+17),arena=kind!=='planet',W=arena?48:84,H=arena?36:84,t=new Uint8Array(W*H),dir=new Uint8Array(W*H),near=new Uint8Array(W*H);
   const M={w:W,h:H,t,dir,pl,kind,sites:[],props:[],chests:[],shards:[],camps:[],lights:[]};const id=(x,y)=>y*W+x,inb=(x,y)=>x>1&&y>2&&x<W-2&&y<H-2;
   const disc=(cx,cy,R,mark,rough=1.6)=>{for(let y=Math.floor(cy-R-2);y<=cy+R+2;y++)for(let x=Math.floor(cx-R-2);x<=cx+R+2;x++)if(inb(x,y)){const d=hyp(x-cx,y-cy)+(noise(x*9+seed*3,y*9)-.5)*rough*2;if(d<R){t[id(x,y)]=1;if(mark)near[id(x,y)]=1}}};
   const path=(a,b,R)=>{const L=hyp(b.x-a.x,b.y-a.y),nx=-(b.y-a.y)/L,ny=(b.x-a.x)/L,A=r.r(3,6)*(r()<.5?-1:1),out=[];for(let i=0;i<=L;i++){const s=i/L,o=Math.sin(s*Math.PI*r.pick([1]))*A+Math.sin(s*TAU)*1.5,x=lerp(a.x,b.x,s)+nx*o,y=lerp(a.y,b.y,s)+ny*o;disc(x,y,R,0,1);for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)if(inb(x+k|0,y+j|0))near[id(x+k|0,y+j|0)]=1;out.push([x,y])}return out};
