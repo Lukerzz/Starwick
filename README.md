@@ -19,8 +19,8 @@ Then open http://localhost:8000.
 | | Keyboard | Touch | Controller (Switch) |
 |---|---|---|---|
 | Move | W A S D | Left thumb | Left stick |
-| Aim and fire | Mouse or arrow keys | Right thumb | Right stick or ZR |
-| Dash | Space | Dash button | B or ZL |
+| Aim and fire | Mouse, I J K L or arrow keys | Right thumb | Right stick |
+| Dash | Space | Dash button | B, ZL or ZR |
 | Flare | Q | Flare button | X or R |
 | Use | E | Pop-up button | A |
 | Switch weapon | R or 1 to 7 | Weapon button | Y or D-pad |

@@ -51,23 +51,26 @@ const Pad={prev:[],rep:0,last:null,nin:true,
     this.nin=!/xbox|dualshock|dualsense|054c|045e|playstation/i.test(gp.id);
     let b=gp.buttons.map(x=>x.pressed||x.value>.4);if(Save.d.set.swapAB){[b[0],b[1]]=[b[1],b[0]];[b[2],b[3]]=[b[3],b[2]]}
     I.padBtns=b;const dz=(x,y)=>{const m=hyp(x||0,y||0);return m<.22?[0,0]:[x/m*Math.min(1,(m-.22)/.7),y/m*Math.min(1,(m-.22)/.7)]};
-    const L=dz(gp.axes[0],gp.axes[1]),R=dz(gp.axes[2],gp.axes[3]);
+    const L=dz(gp.axes[0],gp.axes[1]);
+    /* some browsers list triggers or a D-pad between the sticks; those don't rest at 0, so the right stick is the next pair that does */
+    if(this.pid!==gp.id){this.pid=gp.id;this.rs=[2,3];if(gp.mapping!=='standard'&&gp.axes.length>4){const z=[...gp.axes.keys()].filter(i=>i>1&&Math.abs(gp.axes[i])<.3);if(z.length>1)this.rs=z.slice(0,2)}}
+    const R=dz(gp.axes[this.rs[0]],gp.axes[this.rs[1]]);
     const edge=i=>b[i]&&!this.prev[i];if(b.some(x=>x)||L[0]||L[1]||R[0]||R[1]){I.dev='pad';I.mouse=false}
     if(b.some((x,i)=>x&&!this.prev[i]))Snd.init();
     if(UI.open()){const ok=this.nin?1:0,bk=this.nin?0:1;if(edge(ok))UI.nav('ok');else if(edge(bk))UI.nav('back');else if(edge(9))UI.nav('start');
       let d=null;if(b[12]||L[1]<-.5)d='up';else if(b[13]||L[1]>.5)d='down';else if(b[14]||L[0]<-.5)d='left';else if(b[15]||L[0]>.5)d='right';
       if(!d)this.last=null,this.rep=0;else{this.rep-=dt;if(d!==this.last||this.rep<=0){UI.nav(d);this.rep=d!==this.last?.35:.13;this.last=d}}
       this.prev=b;return null}
-    const m={0:'dash',1:'act',2:'swap',3:'flare',4:'dash',5:'flare',6:'dash',8:'map',9:'pause',12:'level',14:'prev',15:'swap'};
+    const m={0:'dash',1:'act',2:'swap',3:'flare',4:'dash',5:'flare',6:'dash',7:'dash',8:'map',9:'pause',12:'level',14:'prev',15:'swap'};
     for(const k in m)if(edge(+k))I.hit[m[k]]=1;
-    this.prev=b;return{L,R,fire:b[7]}}};
+    this.prev=b;return{L,R}}};
 function pollInput(dt){const k=I.keys;I.mx=(k.KeyD?1:0)-(k.KeyA?1:0);I.my=(k.KeyS?1:0)-(k.KeyW?1:0);
-  I.ax=(k.ArrowRight?1:0)-(k.ArrowLeft?1:0);I.ay=(k.ArrowDown?1:0)-(k.ArrowUp?1:0);I.fire=false;
-  if(I.ax||I.ay){I.fire=true;I.mouse=false}else if(I.mdown){I.fire=true;I.mouse=true}else if(k.KeyJ){I.fire=true;I.mouse=false}
+  I.ax=(k.ArrowRight||k.KeyL?1:0)-(k.ArrowLeft||k.KeyJ?1:0);I.ay=(k.ArrowDown||k.KeyK?1:0)-(k.ArrowUp||k.KeyI?1:0);I.fire=false;
+  if(I.ax||I.ay){I.fire=true;I.mouse=false}else if(I.mdown){I.fire=true;I.mouse=true}
   const stick=o=>{const dx=(o.cx-o.x)/44,dy=(o.cy-o.y)/44,m=hyp(dx,dy);return m<.18?[0,0]:m>1?[dx/m,dy/m]:[dx,dy]};
   if(Touch.move)[I.mx,I.my]=stick(Touch.move);
   if(Touch.aim){[I.ax,I.ay]=stick(Touch.aim);I.fire=true;I.mouse=false}
-  const p=Pad.poll(dt);if(p){if(p.L[0]||p.L[1]){I.mx=p.L[0];I.my=p.L[1]}if(p.R[0]||p.R[1]){I.ax=p.R[0];I.ay=p.R[1];I.fire=true}if(p.fire)I.fire=true}
+  const p=Pad.poll(dt);if(p){if(p.L[0]||p.L[1]){I.mx=p.L[0];I.my=p.L[1]}if(hyp(p.R[0],p.R[1])>.3){I.ax=p.R[0];I.ay=p.R[1];I.fire=true}}
   const m=hyp(I.mx,I.my);if(m>1){I.mx/=m;I.my/=m}}
 function rumble(ms,s=.5){if(I.dev==='pad'&&I.pad?.vibrationActuator)try{I.pad.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:s})?.catch?.(()=>{})}catch{}
   else if(I.dev==='touch')try{navigator.vibrate?.(ms/3)}catch{}}

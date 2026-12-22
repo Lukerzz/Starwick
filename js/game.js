@@ -206,7 +206,7 @@ function player(dt){const s=st();me.mhp=s.mhp;me.inv-=dt;me.cd-=dt;me.calm+=dt;c
   /* aim: mouse, stick, or the nearest thing you can see */
   const foe=G.kind==='arena'?mates().filter(p=>p.hp>0):G.E.filter(e=>!e.hid&&!e.sh);let auto=false;
   if(I.mouse&&I.dev==='key'){const w=toWorld(I.mpx,I.mpy);me.aim=Math.atan2(w.y-me.y+6,w.x-me.x)}
-  else{const m=hyp(I.ax,I.ay);if(m>.3){me.aim=Math.atan2(I.ay,I.ax);let b=.24,g=null;for(const e of foe){const d=hyp(e.x-me.x,e.y-me.y);if(d>190)continue;const a=Math.abs(angDiff(me.aim,Math.atan2(e.y-me.y+6,e.x-me.x)));if(a<b){b=a;g=e}}if(g)me.aim=Math.atan2(g.y-me.y+6,g.x-me.x)}
+  else{const m=hyp(I.ax,I.ay);if(m>.3){me.aim=Math.atan2(I.ay,I.ax);let b=I.dev==='pad'?.09:.24,g=null;for(const e of foe){const d=hyp(e.x-me.x,e.y-me.y);if(d>190)continue;const a=Math.abs(angDiff(me.aim,Math.atan2(e.y-me.y+6,e.x-me.x)));if(a<b){b=a;g=e}}if(g)me.aim=Math.atan2(g.y-me.y+6,g.x-me.x)}
     else if(I.fire){const c=foe.filter(e=>hyp(e.x-me.x,e.y-me.y)<200&&los(me,e)),[e]=near(me,c);if(e)me.aim=Math.atan2(e.y-me.y+4,e.x-me.x);else if(mv>.2)me.aim=Math.atan2(I.my,I.mx)}
     else if(mv>.2)me.aim+=angDiff(me.aim,Math.atan2(I.my,I.mx))*Math.min(1,dt*12)}
   if(I.fire&&me.cd<=0&&!G.over){const W=WPN[me.w],tw=perk('twin');me.cd=1/(W.rate*s.rate*(G.kind==='arena'?1:1+.04*(Save.d.wp[me.w]-1)));shots(me.x,me.y-6,me.aim,me.w,tw,1);Net.send('s',R(me.x),R(me.y-6),A100(me.aim),me.w,tw)}
