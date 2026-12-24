@@ -1,7 +1,7 @@
 /* Palette: plum night, warm lamp flame, coral embers, mint for "go" */
 :root{color-scheme:dark;--bg:#17111f;--pan:#2b2038;--pan2:#3a2c4c;--ln:#6a5782;--ink:#f7f0ff;--dim:#c5b8d6;--fl:#ffd76b;--co:#ff7a5c;--mi:#7af0d0;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 17px/1.35 'Pixelify Sans','Trebuchet MS',sans-serif;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 17px/1.35 'Pixelify Sans','Rubik','Trebuchet MS',sans-serif;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
 #cv{position:fixed;left:0;top:0;image-rendering:pixelated;touch-action:none;display:block}
 body.play:not(.menu)[data-dev=key] #cv{cursor:none}

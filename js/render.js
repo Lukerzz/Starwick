@@ -4,7 +4,7 @@ function resize(){DPR=Math.min(3,devicePixelRatio||1);const w=innerWidth*DPR,h=i
 const toWorld=(x,y)=>({x:x*DPR/SC+G.cx,y:y*DPR/SC+G.cy});
 const spr=(s,x,y,f)=>{x=Math.round(x);y=Math.round(y);if(f){C.save();C.translate(x+s.width,y);C.scale(-1,1);C.drawImage(s,0,0);C.restore()}else C.drawImage(s,x,y)};
 const shadow=(x,y,r)=>{C.fillStyle='rgba(12,6,24,.42)';C.beginPath();C.ellipse(x|0,y|0,r,r*.42,0,0,TAU);C.fill()};
-const txt=(t,x,y,c)=>{const s=textS(t.toUpperCase(),c);C.drawImage(s,Math.round(x-s.width/2),Math.round(y))};
+const txt=(t,x,y,c)=>{const s=textS(t.toUpperCase(),c);C.drawImage(s,Math.round(x-s.width/2),Math.round(y)-1)};
 function heroDraw(o,sk,down,isMe){const x=o.x-X0,y=o.y-Y0;if(down){shadow(x,y+3,8);spr(hero(sk,0,0,1),x-10,y-19);txt('HELP',x,y-24,'#ff8fa3');return}
   const a=o.aim||0,mv=o.walk>0,f=mv?(o.walk|0)%4:0,c=Math.cos(a),s=Math.sin(a),dir=Math.abs(c)>Math.abs(s)*.9?2:s<0?1:0;shadow(x,y+3,7);
   const gun=()=>{const g=gunS(o.w||0);C.save();C.translate(Math.round(x+c*7),Math.round(y-5+s*4));C.rotate(a);if(c<0)C.scale(1,-1);C.drawImage(g,-3,-4);C.restore()};
